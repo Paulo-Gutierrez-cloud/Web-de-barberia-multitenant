@@ -1,0 +1,192 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import SocialMedia from '../components/SocialMedia.astro';
+import AboutUs from '../components/AboutUs.astro';
+import BarberCard from '../components/BarberCard.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Footer from '../components/Footer.astro';
+import { supabase } from '../lib/supabase';
+
+const tenant = Astro.locals.tenant;
+
+// Fetch barbershop settings
+const { data: settings } = await supabase
+  .from('barbershop_settings')
+  .select('*')
+  .eq('tenant_id', tenant.id)
+  .single();
+
+tenant.settings = settings;
+
+// Fetch barbers
+const { data: barbers } = await supabase
+  .from('barbers')
+  .select('*')
+  .eq('tenant_id', tenant.id)
+  .order('name');
+
+// Fetch active services (preview - first 3)
+const { data: services } = await supabase
+  .from('services')
+  .select('*')
+  .eq('tenant_id', tenant.id)
+  .eq('is_active', true)
+  .order('display_order')
+  .limit(3);
+---
+
+<Layout title={tenant.business_name} tenant={tenant}>
+  <Header tenant={tenant} />
+  
+  <Hero tenant={tenant} />
+  
+  <!-- Social Media Icons -->
+  <SocialMedia settings={settings} />
+  
+  <main>
+    <!-- About Us Section -->
+    <AboutUs 
+      description={settings?.about_description || 'Bienvenido a nuestra barbería. Ofrecemos servicios de calidad con profesionales experimentados.'}
+      styles={settings?.styles_offered || ['Cortes clásicos', 'Fade', 'Barba']}
+      yearsExperience={settings?.years_experience || 10}
+    />
+
+    <!-- Services Preview Section (MOVED BEFORE BARBERS) -->
+    <section class="services-preview">
+      <div class="container">
+        <h2 class="section-title">✂️ Nuestros Servicios</h2>
+        <p class="section-subtitle">
+          Descubre nuestra variedad de servicios profesionales
+        </p>
+        <div class="grid grid-3">
+          {services && services.map((service) => (
+            <ServiceCard service={service} />
+          ))}
+        </div>
+        <div class="text-center mt-lg">
+          <a href="/servicios" class="btn btn-primary">Ver todos los servicios</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Our Barbers Section (MOVED AFTER SERVICES) -->
+    {barbers && barbers.length > 0 && (
+      <section class="our-barbers">
+        <div class="container">
+          <h2 class="section-title">👨‍💼 Nuestro Equipo de Barberos</h2>
+          <p class="section-subtitle">
+            Profesionales apasionados por su trabajo, dedicados a brindarte el mejor servicio
+          </p>
+          <div class="barbers-grid">
+            {barbers.map((barber) => (
+              <BarberCard barber={barber} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- Gallery Preview Section -->
+    <section class="gallery-preview">
+      <div class="container">
+        <h2 class="section-title">📸 Galería</h2>
+        <p class="section-subtitle">
+          Algunos de nuestros trabajos recientes
+        </p>
+        <div class="text-center">
+          <a href="/galeria" class="btn btn-secondary">Ver galería completa</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta">
+      <div class="container text-center">
+        <h2 class="mb-md">¿Listo para tu próximo corte?</h2>
+        <p class="cta-text mb-lg">
+          Reserva tu cita online en menos de 2 minutos
+        </p>
+        <a href="/reservar" class="btn btn-secondary btn-lg">Reservar Ahora</a>
+      </div>
+    </section>
+  </main>
+  
+  <Footer tenant={tenant} />
+</Layout>
+
+<style>
+  main {
+    background: white;
+  }
+
+  .section-title {
+    text-align: center;
+    font-size: 2.5rem;
+    margin-bottom: var(--spacing-sm);
+    color: var(--color-primary);
+  }
+
+  .section-subtitle {
+    text-align: center;
+    font-size: 1.1rem;
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-xl);
+    max-width: 600px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .our-barbers {
+    padding: var(--spacing-xl) 0;
+    background: #f9f9f9;
+  }
+
+  .barbers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: var(--spacing-lg);
+    margin-top: var(--spacing-lg);
+  }
+
+  .services-preview {
+    padding: var(--spacing-xl) 0;
+    background: white;
+  }
+
+  .gallery-preview {
+    padding: var(--spacing-xl) 0;
+    background: #f9f9f9;
+  }
+
+  .cta {
+    padding: var(--spacing-xl) 0;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: white;
+  }
+
+  .cta h2 {
+    color: white;
+    font-size: 2.5rem;
+  }
+
+  .cta-text {
+    font-size: 1.2rem;
+    color: rgba(255, 255, 255, 0.9);
+  }
+
+  @media (max-width: 768px) {
+    .section-title {
+      font-size: 2rem;
+    }
+
+    .barbers-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .cta h2 {
+      font-size: 1.8rem;
+    }
+  }
+</style>

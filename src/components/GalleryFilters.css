@@ -1,0 +1,178 @@
+.gallery-container {
+                width: 100%;
+}
+
+.gallery-filters {
+                background: white;
+                padding: var(--spacing-lg);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-md);
+                margin-bottom: var(--spacing-xl);
+}
+
+.filter-group {
+                margin-bottom: var(--spacing-md);
+}
+
+.filter-group:last-child {
+                margin-bottom: 0;
+}
+
+.filter-group label {
+                display: block;
+                font-weight: 600;
+                margin-bottom: var(--spacing-sm);
+                color: var(--color-text);
+}
+
+.filter-select {
+                width: 100%;
+                max-width: 300px;
+                padding: var(--spacing-sm) var(--spacing-md);
+                border: 2px solid var(--color-border);
+                border-radius: var(--radius-md);
+                font-size: 1rem;
+                background: white;
+                cursor: pointer;
+                transition: border-color 0.2s;
+}
+
+.filter-select:focus {
+                outline: none;
+                border-color: var(--color-secondary);
+}
+
+.gender-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: var(--spacing-sm);
+}
+
+.gender-btn {
+                padding: var(--spacing-sm) var(--spacing-lg);
+                border: 2px solid var(--color-border);
+                border-radius: var(--radius-md);
+                background: white;
+                color: var(--color-text);
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.2s;
+}
+
+.gender-btn:hover {
+                border-color: var(--color-secondary);
+                background: #f9f9f9;
+}
+
+.gender-btn.active {
+                background: var(--color-secondary);
+                color: white;
+                border-color: var(--color-secondary);
+}
+
+.results-count {
+                margin-top: var(--spacing-md);
+                padding-top: var(--spacing-md);
+                border-top: 1px solid var(--color-border);
+                color: var(--color-text-light);
+                font-size: 0.9rem;
+}
+
+.gallery-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                gap: var(--spacing-md);
+}
+
+.gallery-item {
+                position: relative;
+                overflow: hidden;
+                border-radius: var(--radius-lg);
+                aspect-ratio: 1;
+                box-shadow: var(--shadow-md);
+                transition: transform 0.3s, box-shadow 0.3s;
+}
+
+.gallery-item:hover {
+                transform: translateY(-5px);
+                box-shadow: var(--shadow-lg);
+}
+
+.gallery-item img {
+                width: 100%;
+                height: 100%;
+                object-fit: cover;
+                transition: transform 0.3s;
+}
+
+.gallery-item:hover img {
+                transform: scale(1.1);
+}
+
+.image-overlay {
+                position: absolute;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                background: linear-gradient(to top, rgba(0, 0, 0, 0.8), transparent);
+                color: white;
+                padding: var(--spacing-md);
+                transform: translateY(100%);
+                transition: transform 0.3s;
+}
+
+.gallery-item:hover .image-overlay {
+                transform: translateY(0);
+}
+
+.image-overlay p {
+                margin: 0;
+                font-size: 0.9rem;
+}
+
+.no-results {
+                grid-column: 1 / -1;
+                text-align: center;
+                padding: var(--spacing-xl);
+                background: #f9f9f9;
+                border-radius: var(--radius-lg);
+}
+
+.no-results p {
+                margin-bottom: var(--spacing-md);
+                color: var(--color-text-light);
+                font-size: 1.1rem;
+}
+
+.reset-btn {
+                padding: var(--spacing-sm) var(--spacing-lg);
+                background: var(--color-primary);
+                color: white;
+                border: none;
+                border-radius: var(--radius-md);
+                font-weight: 600;
+                cursor: pointer;
+                transition: background 0.2s;
+}
+
+.reset-btn:hover {
+                background: var(--color-secondary);
+}
+
+@media (max-width: 768px) {
+                .gallery-grid {
+                                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+                }
+
+                .gender-buttons {
+                                flex-direction: column;
+                }
+
+                .gender-btn {
+                                width: 100%;
+                }
+
+                .filter-select {
+                                max-width: 100%;
+                }
+}

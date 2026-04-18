@@ -1,0 +1,504 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { supabase } from '../../lib/supabase';
+import { formatDate } from '../../lib/utils';
+
+// Get barber ID from session cookie
+const barberId = Astro.cookies.get('barber_id')?.value;
+const dateParam = Astro.url.searchParams.get('date');
+
+if (!barberId) {
+  return Astro.redirect('/admin/login');
+}
+
+// Get barber info
+const { data: barber, error: barberError } = await supabase
+  .from('barbers')
+  .select('*')
+  .eq('id', barberId)
+  .single();
+
+if (barberError || !barber) {
+  return Astro.redirect('/admin/login?error=invalid');
+}
+
+// Get tenant info
+const { data: tenant } = await supabase
+  .from('tenants')
+  .select('business_name')
+  .eq('id', barber.tenant_id)
+  .single();
+
+// Get selected date or default to today
+const selectedDate = dateParam || new Date().toISOString().split('T')[0];
+const today = new Date().toISOString().split('T')[0];
+
+// Get bookings for selected date
+const { data: bookings } = await supabase
+  .from('bookings')
+  .select(`
+    *,
+    services (name, duration_minutes, price)
+  `)
+  .eq('barber_id', barberId)
+  .eq('booking_date', selectedDate)
+  .neq('status', 'cancelled')
+  .order('start_time');
+
+// Calculate stats
+const confirmedBookings = bookings?.filter(b => b.status === 'confirmed') || [];
+const totalRevenue = confirmedBookings.reduce((sum, b) => sum + (b.services?.price || 0), 0);
+---
+<Layout title={`Agenda - ${barber.name}`}>
+  <main class="dashboard">
+    <header class="dashboard-header">
+      <div class="container">
+        <div class="header-content">
+          <div>
+            <h1>👋 Hola, {barber.name}</h1>
+            <p class="business-name">{tenant?.business_name}</p>
+          </div>
+          <a href="/api/admin/logout" class="btn btn-outline">Salir</a>
+        </div>
+      </div>
+    </header>
+
+    <section class="date-selector">
+      <div class="container">
+        <form method="get" class="date-form">
+          <div class="date-controls">
+            <button 
+              type="submit" 
+              name="date" 
+              value={new Date(new Date(selectedDate).getTime() - 86400000).toISOString().split('T')[0]}
+              class="btn btn-sm"
+            >
+              ← Anterior
+            </button>
+            
+            <div class="current-date">
+              <input 
+                type="date" 
+                name="date" 
+                value={selectedDate}
+                onchange="this.form.submit()"
+                class="date-input"
+              />
+              <p class="date-label">
+                {selectedDate === today ? '📅 Hoy' : formatDate(selectedDate)}
+              </p>
+            </div>
+            
+            <button 
+              type="submit" 
+              name="date" 
+              value={new Date(new Date(selectedDate).getTime() + 86400000).toISOString().split('T')[0]}
+              class="btn btn-sm"
+            >
+              Siguiente →
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="stats-section">
+      <div class="container">
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-content">
+              <h3>{bookings?.length || 0}</h3>
+              <p>Reservas</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">✅</div>
+            <div class="stat-content">
+              <h3>{confirmedBookings.length}</h3>
+              <p>Confirmadas</p>
+            </div>
+          </div>
+          
+          <div class="stat-card">
+            <div class="stat-icon">💰</div>
+            <div class="stat-content">
+              <h3>${totalRevenue.toLocaleString('es-CL')}</h3>
+              <p>Ingresos Estimados</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="bookings-section">
+      <div class="container">
+        <div class="bookings-card">
+          <h2>Agenda del Día</h2>
+          
+          {bookings && bookings.length > 0 ? (
+            <div class="timeline">
+              {bookings.map((booking) => (
+                <div class="booking-item" data-status={booking.status}>
+                  <div class="booking-time">
+                    <span class="time">{booking.start_time.substring(0, 5)}</span>
+                    <span class="duration">{booking.services?.duration_minutes} min</span>
+                  </div>
+                  
+                  <div class="booking-details">
+                    <h3>{booking.customer_name}</h3>
+                    <p class="service">
+                      {booking.services?.name} - ${booking.services?.price.toLocaleString('es-CL')}
+                    </p>
+                    <div class="contact-info">
+                      <p class="contact">📞 {booking.customer_phone}</p>
+                      {booking.customer_email && (
+                        <p class="contact">✉️ {booking.customer_email}</p>
+                      )}
+                    </div>
+                    {booking.notes && (
+                      <p class="notes">📝 {booking.notes}</p>
+                    )}
+                  </div>
+                  
+                  <div class="booking-status">
+                    <span class={`status-badge ${booking.status}`}>
+                      {booking.status === 'confirmed' && '✓ Confirmada'}
+                      {booking.status === 'pending' && '⏳ Pendiente'}
+                      {booking.status === 'completed' && '✅ Completada'}
+                      {booking.status === 'no_show' && '❌ No asistió'}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div class="empty-state">
+              <div class="empty-icon">📅</div>
+              <h3>No tienes reservas para este día</h3>
+              <p>Disfruta tu día libre o revisa otras fechas</p>
+            </div>
+          )}
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .dashboard {
+    min-height: 100vh;
+    background: #f5f5f5;
+  }
+
+  .dashboard-header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: white;
+    padding: var(--spacing-lg) 0;
+    box-shadow: var(--shadow-md);
+  }
+
+  .header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .dashboard-header h1 {
+    color: white;
+    margin-bottom: var(--spacing-xs);
+    font-size: 1.8rem;
+  }
+
+  .business-name {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1rem;
+  }
+
+  .btn-outline {
+    background: transparent;
+    border: 2px solid white;
+    color: white;
+    padding: var(--spacing-sm) var(--spacing-md);
+  }
+
+  .btn-outline:hover {
+    background: white;
+    color: var(--color-primary);
+  }
+
+  .date-selector {
+    background: white;
+    padding: var(--spacing-md) 0;
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .date-form {
+    display: flex;
+    justify-content: center;
+  }
+
+  .date-controls {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+  }
+
+  .current-date {
+    text-align: center;
+    position: relative;
+  }
+
+  .date-input {
+    padding: var(--spacing-sm) var(--spacing-md);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    cursor: pointer;
+  }
+
+  .date-label {
+    margin-top: var(--spacing-xs);
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    font-weight: 600;
+  }
+
+  .btn-sm {
+    padding: var(--spacing-sm) var(--spacing-md);
+    font-size: 0.9rem;
+  }
+
+  .stats-section {
+    padding: var(--spacing-xl) 0;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--spacing-md);
+  }
+
+  .stat-card {
+    background: white;
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    transition: transform 0.2s;
+  }
+
+  .stat-card:hover {
+    transform: translateY(-4px);
+  }
+
+  .stat-icon {
+    font-size: 2.5rem;
+  }
+
+  .stat-content h3 {
+    font-size: 2rem;
+    color: var(--color-secondary);
+    margin-bottom: var(--spacing-xs);
+  }
+
+  .stat-content p {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+  }
+
+  .bookings-section {
+    padding: 0 0 var(--spacing-xl);
+  }
+
+  .bookings-card {
+    background: white;
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .bookings-card h2 {
+    margin-bottom: var(--spacing-lg);
+    padding-bottom: var(--spacing-md);
+    border-bottom: 2px solid var(--color-border);
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-md);
+  }
+
+  .booking-item {
+    display: grid;
+    grid-template-columns: 120px 1fr auto;
+    gap: var(--spacing-md);
+    padding: var(--spacing-md);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    transition: all 0.2s;
+    background: white;
+  }
+
+  .booking-item:hover {
+    border-color: var(--color-secondary);
+    box-shadow: var(--shadow-md);
+    transform: translateX(4px);
+  }
+
+  .booking-time {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--color-primary);
+    color: white;
+    border-radius: var(--radius-md);
+    padding: var(--spacing-md);
+  }
+
+  .time {
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .duration {
+    font-size: 0.85rem;
+    opacity: 0.9;
+    margin-top: var(--spacing-xs);
+  }
+
+  .booking-details h3 {
+    margin-bottom: var(--spacing-xs);
+    color: var(--color-primary);
+  }
+
+  .service {
+    color: var(--color-secondary);
+    font-weight: 600;
+    margin-bottom: var(--spacing-sm);
+    font-size: 1.05rem;
+  }
+
+  .contact-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+
+  .contact {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+  }
+
+  .notes {
+    margin-top: var(--spacing-sm);
+    padding: var(--spacing-sm);
+    background: #f9f9f9;
+    border-radius: var(--radius-sm);
+    font-size: 0.9rem;
+    font-style: italic;
+  }
+
+  .booking-status {
+    display: flex;
+    align-items: center;
+  }
+
+  .status-badge {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .status-badge.confirmed {
+    background: #d4edda;
+    color: #155724;
+  }
+
+  .status-badge.pending {
+    background: #fff3cd;
+    color: #856404;
+  }
+
+  .status-badge.completed {
+    background: #d1ecf1;
+    color: #0c5460;
+  }
+
+  .status-badge.no_show {
+    background: #f8d7da;
+    color: #721c24;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: var(--spacing-xl) var(--spacing-md);
+  }
+
+  .empty-icon {
+    font-size: 4rem;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .empty-state h3 {
+    color: var(--color-primary);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .empty-state p {
+    color: var(--color-text-light);
+  }
+
+  @media (max-width: 768px) {
+    .header-content {
+      flex-direction: column;
+      gap: var(--spacing-md);
+      text-align: center;
+    }
+
+    .dashboard-header h1 {
+      font-size: 1.5rem;
+    }
+
+    .date-controls {
+      flex-direction: column;
+      gap: var(--spacing-sm);
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .booking-item {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-sm);
+    }
+
+    .booking-time {
+      flex-direction: row;
+      justify-content: space-between;
+      padding: var(--spacing-sm);
+    }
+
+    .time {
+      font-size: 1.5rem;
+    }
+
+    .booking-status {
+      justify-content: flex-start;
+    }
+  }
+</style>

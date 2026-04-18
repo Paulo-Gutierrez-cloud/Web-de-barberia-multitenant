@@ -1,0 +1,152 @@
+---
+import Layout from '../../layouts/Layout.astro';
+
+const error = Astro.url.searchParams.get('error');
+---
+
+<Layout title="Admin - Login">
+  <main class="login-container">
+    <div class="login-card">
+      <h1>Acceso para Barberos</h1>
+      <p class="subtitle">Ingresa tu ID para ver tu agenda</p>
+      
+      {error === 'invalid' && (
+        <div class="error-message">
+          ❌ Usuario o contraseña incorrectos. Por favor intenta nuevamente.
+        </div>
+      )}
+      
+      <form action="/api/admin/login" method="post">
+        <div class="form-group">
+          <label for="username">Usuario</label>
+          <input 
+            type="text" 
+            id="username" 
+            name="username" 
+            placeholder="Tu nombre de usuario"
+            required
+            autocomplete="username"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            placeholder="Tu contraseña"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          Iniciar Sesión
+        </button>
+      </form>
+      
+      <div class="demo-info">
+        <p><strong>Para testing:</strong></p>
+        <p>Usuario: <code>juanpérez</code></p>
+        <p>Contraseña: <code>barbero123</code></p>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    padding: var(--spacing-md);
+  }
+  
+  .login-card {
+    background: white;
+    padding: var(--spacing-xl);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    max-width: 450px;
+    width: 100%;
+  }
+  
+  .login-card h1 {
+    text-align: center;
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .subtitle {
+    text-align: center;
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .error-message {
+    background: #f8d7da;
+    border: 1px solid #f5c6cb;
+    color: #721c24;
+    padding: var(--spacing-md);
+    border-radius: var(--radius-md);
+    margin-bottom: var(--spacing-md);
+    text-align: center;
+  }
+  
+  .form-group {
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .form-group label {
+    display: block;
+    margin-bottom: var(--spacing-xs);
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  
+  .form-group input {
+    width: 100%;
+    padding: var(--spacing-md);
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    transition: border-color 0.2s;
+  }
+  
+  .form-group input:focus {
+    outline: none;
+    border-color: var(--color-secondary);
+  }
+  
+  .help-text {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    margin-top: var(--spacing-xs);
+  }
+  
+  .btn-block {
+    width: 100%;
+    padding: var(--spacing-md);
+    font-size: 1.1rem;
+  }
+  
+  .demo-info {
+    margin-top: var(--spacing-lg);
+    padding: var(--spacing-md);
+    background: #f9f9f9;
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    text-align: center;
+  }
+  
+  .demo-info p {
+    margin-bottom: var(--spacing-xs);
+    color: var(--color-text-light);
+  }
+  
+  .demo-info strong {
+    color: var(--color-primary);
+  }
+</style>

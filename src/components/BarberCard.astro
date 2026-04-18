@@ -1,0 +1,129 @@
+---
+interface Props {
+  barber: {
+    id: string;
+    name: string;
+    photo_url: string;
+    bio: string;
+    specialties: string[];
+    years_experience: number;
+  };
+}
+
+const { barber } = Astro.props;
+---
+
+<div class="barber-card">
+  <div class="barber-photo">
+    <img src={barber.photo_url} alt={barber.name} loading="lazy" />
+    <div class="experience-badge">
+      {barber.years_experience} años
+    </div>
+  </div>
+  <div class="barber-info">
+    <h3>{barber.name}</h3>
+    <p class="bio">{barber.bio}</p>
+    {barber.specialties && barber.specialties.length > 0 && (
+      <div class="specialties">
+        <h4>Especialidades:</h4>
+        <div class="specialty-tags">
+          {barber.specialties.map(specialty => (
+            <span class="specialty-tag">{specialty}</span>
+          ))}
+        </div>
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .barber-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+    transition: transform 0.3s, box-shadow 0.3s;
+  }
+
+  .barber-card:hover {
+    transform: translateY(-10px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .barber-photo {
+    position: relative;
+    width: 100%;
+    height: 300px;
+    overflow: hidden;
+  }
+
+  .barber-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.3s;
+  }
+
+  .barber-card:hover .barber-photo img {
+    transform: scale(1.1);
+  }
+
+  .experience-badge {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    background: var(--color-secondary);
+    color: white;
+    padding: var(--spacing-sm) var(--spacing-md);
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    font-size: 0.9rem;
+    box-shadow: var(--shadow-md);
+  }
+
+  .barber-info {
+    padding: var(--spacing-lg);
+  }
+
+  .barber-info h3 {
+    font-size: 1.5rem;
+    color: var(--color-primary);
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .bio {
+    color: var(--color-text);
+    line-height: 1.6;
+    margin-bottom: var(--spacing-md);
+  }
+
+  .specialties h4 {
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .specialty-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-xs);
+  }
+
+  .specialty-tag {
+    display: inline-block;
+    padding: var(--spacing-xs) var(--spacing-sm);
+    background: var(--color-primary);
+    color: white;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+
+  @media (max-width: 768px) {
+    .barber-photo {
+      height: 250px;
+    }
+  }
+</style>

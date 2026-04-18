@@ -1,0 +1,86 @@
+---
+interface Props {
+  service: {
+    id: string;
+    name: string;
+    description: string;
+    price: number;
+    duration_minutes: number;
+  };
+}
+
+const { service } = Astro.props;
+---
+
+<div class="service-card">
+  <div class="service-header">
+    <h3 class="service-name">{service.name}</h3>
+    <span class="service-price">${service.price.toLocaleString('es-CL')}</span>
+  </div>
+  <p class="service-description">{service.description}</p>
+  <div class="service-footer">
+    <span class="service-duration">⏱️ {service.duration_minutes} min</span>
+    <a href="/reservar" class="btn btn-sm btn-secondary">Reservar</a>
+  </div>
+</div>
+
+<style>
+  .service-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: var(--spacing-lg);
+    box-shadow: var(--shadow-md);
+    transition: transform 0.2s, box-shadow 0.2s;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  
+  .service-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+  
+  .service-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .service-name {
+    font-size: 1.25rem;
+    color: var(--color-primary);
+    margin: 0;
+  }
+  
+  .service-price {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--color-secondary);
+  }
+  
+  .service-description {
+    color: var(--color-text-light);
+    margin-bottom: var(--spacing-md);
+    flex-grow: 1;
+  }
+  
+  .service-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--spacing-sm);
+    border-top: 1px solid var(--color-border);
+  }
+  
+  .service-duration {
+    color: var(--color-text-light);
+    font-size: 0.9rem;
+  }
+  
+  .btn-sm {
+    padding: var(--spacing-xs) var(--spacing-md);
+    font-size: 0.9rem;
+  }
+</style>

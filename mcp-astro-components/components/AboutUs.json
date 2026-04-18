@@ -1,0 +1,18 @@
+{
+  "name": "AboutUs",
+  "file": "src\\components\\AboutUs.astro",
+  "type": "astro",
+  "props": {},
+  "usage": [
+    {
+      "name": "Basic",
+      "code": "<AboutUs  />",
+      "description": "Basic usage with required props"
+    }
+  ],
+  "imports": [],
+  "tags": [
+    "astro",
+    "component"
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "name": "BookingForm",
+  "file": "src\\components\\BookingForm.tsx",
+  "type": "react",
+  "props": {
+    "services": {
+      "type": "Service[]",
+      "required": true,
+      "description": ""
+    },
+    "barbers": {
+      "type": "Barber[]",
+      "required": true,
+      "description": ""
+    }
+  },
+  "usage": [
+    {
+      "name": "Basic",
+      "code": "<BookingForm services={services} barbers={barbers} />",
+      "description": "Basic usage with required props"
+    }
+  ],
+  "imports": [
+    "react"
+  ],
+  "tags": [
+    "react",
+    "component"
+  ]
+}

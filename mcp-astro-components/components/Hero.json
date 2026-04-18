@@ -1,0 +1,18 @@
+{
+  "name": "Hero",
+  "file": "src\\components\\Hero.astro",
+  "type": "astro",
+  "props": {},
+  "usage": [
+    {
+      "name": "Basic",
+      "code": "<Hero  />",
+      "description": "Basic usage with required props"
+    }
+  ],
+  "imports": [],
+  "tags": [
+    "astro",
+    "component"
+  ]
+}

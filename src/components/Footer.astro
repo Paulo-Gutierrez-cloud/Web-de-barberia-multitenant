@@ -1,0 +1,124 @@
+---
+interface Props {
+  tenant: any;
+}
+
+const { tenant } = Astro.props;
+const settings = tenant.settings || {};
+---
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-section">
+        <h3>{tenant.business_name}</h3>
+        <p>{settings.description || 'Tu barbería de confianza'}</p>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Contacto</h4>
+        <ul class="contact-list">
+          {settings.address && (
+            <li>📍 {settings.address}</li>
+          )}
+          {settings.phone && (
+            <li>📞 <a href={`tel:${settings.phone}`}>{settings.phone}</a></li>
+          )}
+          {settings.email && (
+            <li>✉️ <a href={`mailto:${settings.email}`}>{settings.email}</a></li>
+          )}
+        </ul>
+      </div>
+      
+      <div class="footer-section">
+        <h4>Síguenos</h4>
+        <div class="social-links">
+          {settings.instagram_url && (
+            <a href={settings.instagram_url} target="_blank" rel="noopener noreferrer">
+              Instagram
+            </a>
+          )}
+          {settings.facebook_url && (
+            <a href={settings.facebook_url} target="_blank" rel="noopener noreferrer">
+              Facebook
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; {new Date().getFullYear()} {tenant.business_name}. Todos los derechos reservados.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background-color: var(--color-primary);
+    color: white;
+    padding: var(--spacing-xl) 0 var(--spacing-md);
+    margin-top: var(--spacing-xl);
+  }
+  
+  .footer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-lg);
+    margin-bottom: var(--spacing-lg);
+  }
+  
+  .footer-section h3,
+  .footer-section h4 {
+    color: white;
+    margin-bottom: var(--spacing-sm);
+  }
+  
+  .footer-section p {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  
+  .contact-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-xs);
+  }
+  
+  .contact-list li {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  
+  .contact-list a {
+    color: rgba(255, 255, 255, 0.8);
+  }
+  
+  .contact-list a:hover {
+    color: var(--color-secondary);
+  }
+  
+  .social-links {
+    display: flex;
+    gap: var(--spacing-md);
+  }
+  
+  .social-links a {
+    color: rgba(255, 255, 255, 0.8);
+    font-weight: 500;
+  }
+  
+  .social-links a:hover {
+    color: var(--color-secondary);
+  }
+  
+  .footer-bottom {
+    text-align: center;
+    padding-top: var(--spacing-md);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+  
+  .footer-bottom p {
+    color: rgba(255, 255, 255, 0.6);
+    font-size: 0.9rem;
+  }
+</style>

@@ -1,0 +1,31 @@
+{
+  "name": "GalleryFilters",
+  "file": "src\\components\\GalleryFilters.tsx",
+  "type": "react",
+  "props": {
+    "barbers": {
+      "type": "Barber[]",
+      "required": true,
+      "description": ""
+    },
+    "images": {
+      "type": "GalleryImage[]",
+      "required": true,
+      "description": ""
+    }
+  },
+  "usage": [
+    {
+      "name": "Basic",
+      "code": "<GalleryFilters barbers={barbers} images={images} />",
+      "description": "Basic usage with required props"
+    }
+  ],
+  "imports": [
+    "react"
+  ],
+  "tags": [
+    "react",
+    "component"
+  ]
+}

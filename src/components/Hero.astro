@@ -1,0 +1,381 @@
+---
+interface Props {
+  tenant: any;
+}
+
+const { tenant } = Astro.props;
+const settings = tenant.settings || {};
+
+// Hero images - support carousel or fallback to single image
+const heroImages = settings.hero_images || [
+  settings.hero_image_url || 'https://images.unsplash.com/photo-1503951914875-452162b0f3f1?w=1200',
+  'https://images.unsplash.com/photo-1585747860715-2ba37e788b70?w=1200',
+  'https://images.unsplash.com/photo-1622286342621-4bd786c2447c?w=1200',
+  'https://images.unsplash.com/photo-1621605815971-fbc98d665033?w=1200'
+];
+---
+
+<section class="hero">
+  <!-- Background Carousel -->
+  <div class="hero-carousel">
+    {heroImages.map((image: string, index: number) => (
+      <div 
+        class={`carousel-slide ${index === 0 ? 'active' : ''}`}
+        style={`background-image: linear-gradient(rgba(0, 0, 0, 0.4), rgba(0, 0, 0, 0.4)), url(${image});`}
+      ></div>
+    ))}
+  </div>
+
+  <!-- Tagline - Right Side -->
+  <div class="hero-tagline">
+    <p class="tagline-text">{settings.tagline || 'Estilo y tradición desde 2010'}</p>
+  </div>
+
+  <!-- Center Content - Buttons -->
+  <div class="hero-center">
+    <div class="hero-buttons">
+      <a href="/reservar" class="btn btn-secondary btn-hero">Reservar Cita</a>
+      <a href="/servicios" class="btn btn-outline btn-hero">Ver Servicios</a>
+    </div>
+  </div>
+  
+  <!-- Info Bar - Bottom -->
+  <div class="hero-info-bar">
+    <div class="container">
+      <div class="info-bar-content">
+        <div class="info-item">
+          <div class="info-icon">📞</div>
+          <div class="info-text">
+            <div class="info-label">Teléfono</div>
+            <div class="info-value">{settings.phone || '+56 9 1234 5678'}</div>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <div class="info-icon">📍</div>
+          <div class="info-text">
+            <div class="info-label">Dirección</div>
+            <div class="info-value">{settings.address || 'Av. Principal 123, Santiago'}</div>
+          </div>
+        </div>
+        
+        <div class="info-item">
+          <div class="info-icon">🕒</div>
+          <div class="info-text">
+            <div class="info-label">Horario</div>
+            <div class="info-value">
+              {settings.hours_monday_friday || 'Lun-Vie: 9:00 - 20:00'}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Carousel auto-rotation
+  let currentSlide = 0;
+  const slides = document.querySelectorAll('.carousel-slide');
+  const totalSlides = slides.length;
+
+  function nextSlide() {
+    slides[currentSlide].classList.remove('active');
+    currentSlide = (currentSlide + 1) % totalSlides;
+    slides[currentSlide].classList.add('active');
+  }
+
+  // Rotate every 5 seconds
+  setInterval(nextSlide, 5000);
+</script>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100vh !important;
+    height: 100vh !important;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+  }
+
+  /* Carousel Background */
+  .hero-carousel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+  }
+
+  .carousel-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0;
+    transition: opacity 1.5s ease-in-out;
+  }
+
+  .carousel-slide.active {
+    opacity: 1;
+  }
+
+  /* Tagline - Centered Above Buttons */
+  .hero-tagline {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    transform: translate(-50%, -50%);
+    z-index: 10;
+    max-width: 600px;
+    text-align: center;
+  }
+
+  .tagline-text {
+    font-size: 2rem;
+    font-weight: 300;
+    color: white;
+    text-align: center;
+    line-height: 1.4;
+    text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+    font-style: italic;
+    animation: fadeInDown 1s ease-out 0.5s both;
+  }
+
+  @keyframes fadeInDown {
+    from {
+      opacity: 0;
+      transform: translate(-50%, -70%);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  /* Center Content - Buttons */
+  .hero-center {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--spacing-xl);
+  }
+
+  .hero-buttons {
+    display: flex;
+    gap: var(--spacing-md);
+    justify-content: center;
+    flex-wrap: wrap;
+    animation: fadeInUp 1s ease-out 0.3s both;
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .btn-lg {
+    padding: var(--spacing-md) var(--spacing-xl);
+    font-size: 1.1rem;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-hero {
+    padding: 1.2rem 2.5rem;
+    font-size: 1.3rem;
+    font-weight: 600;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+  }
+
+  .btn-outline {
+    background-color: transparent;
+    border: 2px solid white;
+    color: white;
+  }
+
+  .btn-outline:hover {
+    background-color: white;
+    color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(255, 255, 255, 0.3);
+  }
+
+  .btn-secondary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(var(--color-secondary-rgb), 0.5);
+  }
+
+  /* Info Bar - Bottom */
+  .hero-info-bar {
+    position: relative;
+    z-index: 10;
+    background: rgba(0, 0, 0, 0.9);
+    padding: var(--spacing-lg) 0;
+    animation: fadeInUp 1s ease-out 0.6s both;
+  }
+
+  .info-bar-content {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: var(--spacing-xl);
+  }
+
+  .info-item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-md);
+    color: white;
+  }
+
+  .info-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+  }
+
+  .info-text {
+    flex: 1;
+  }
+
+  .info-label {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.7);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  .info-value {
+    font-size: 1rem;
+    font-weight: 600;
+    color: white;
+  }
+
+  /* Responsive */
+  /* Tablet - Fix tagline overlap */
+  @media (min-width: 769px) and (max-width: 1024px) {
+    .hero-tagline {
+      top: 30%;
+      max-width: 70%;
+    }
+    
+    .tagline-text {
+      font-size: 1.6rem;
+    }
+    
+    .hero-center {
+      padding-top: calc(var(--spacing-xl) * 1.5);
+    }
+  }
+  
+  @media (max-width: 968px) {
+    .info-bar-content {
+      grid-template-columns: 1fr;
+      gap: var(--spacing-md);
+    }
+
+    .info-item {
+      justify-content: flex-start;
+      padding: var(--spacing-sm) 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-item:last-child {
+      border-bottom: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .business-name {
+      font-size: 2rem;
+    }
+    
+    /* Fix tagline overlap on mobile */
+    .hero-tagline {
+      top: 35%;
+      max-width: 85%;
+      padding: 0 var(--spacing-md);
+    }
+    
+    .tagline-text {
+      font-size: 1.5rem;
+      margin-bottom: var(--spacing-lg);
+    }
+    
+    .hero-center {
+      padding-top: calc(var(--spacing-xl) * 2);
+    }
+
+    .hero-buttons {
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      margin-top: var(--spacing-xl);
+    }
+
+    .btn-lg {
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .hero-info-bar {
+      padding: var(--spacing-md) 0;
+    }
+
+    .info-icon {
+      font-size: 1.5rem;
+    }
+
+    .info-label {
+      font-size: 0.7rem;
+    }
+
+    .info-value {
+      font-size: 0.9rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .business-name {
+      font-size: 1.5rem;
+    }
+    
+    /* Further reduce tagline size on very small screens */
+    .tagline-text {
+      font-size: 1.2rem;
+    }
+    
+    .hero-tagline {
+      top: 32%;
+      max-width: 90%;
+    }
+
+    .hero-header {
+      padding: var(--spacing-md);
+    }
+    
+    .btn-lg {
+      font-size: 1rem;
+      padding: var(--spacing-sm) var(--spacing-lg);
+    }
+  }
+</style>

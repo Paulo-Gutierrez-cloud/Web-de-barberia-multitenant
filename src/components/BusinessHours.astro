@@ -1,0 +1,89 @@
+---
+interface Props {
+  hours: {
+    monday_friday: string;
+    saturday: string;
+    sunday: string;
+  };
+}
+
+const { hours } = Astro.props;
+---
+
+<section class="business-hours">
+  <div class="container">
+    <h2>📅 Horario de Atención</h2>
+    <div class="hours-grid">
+      <div class="hour-item">
+        <span class="day">Lunes a Viernes</span>
+        <span class="time">{hours.monday_friday}</span>
+      </div>
+      <div class="hour-item">
+        <span class="day">Sábado</span>
+        <span class="time">{hours.saturday}</span>
+      </div>
+      <div class="hour-item">
+        <span class="day">Domingo</span>
+        <span class="time">{hours.sunday}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .business-hours {
+    padding: var(--spacing-xl) 0;
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: white;
+  }
+
+  .business-hours h2 {
+    text-align: center;
+    color: white;
+    margin-bottom: var(--spacing-lg);
+    font-size: 2rem;
+  }
+
+  .hours-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--spacing-md);
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .hour-item {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    padding: var(--spacing-lg);
+    border-radius: var(--radius-lg);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-sm);
+    transition: transform 0.3s, background 0.3s;
+  }
+
+  .hour-item:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 255, 255, 0.15);
+  }
+
+  .day {
+    font-size: 1.1rem;
+    font-weight: 600;
+    opacity: 0.9;
+  }
+
+  .time {
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  @media (max-width: 768px) {
+    .hours-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

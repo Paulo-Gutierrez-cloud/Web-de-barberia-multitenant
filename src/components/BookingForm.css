@@ -1,0 +1,96 @@
+.booking-form-container {
+                max-width: 600px;
+                margin: 0 auto;
+}
+
+.booking-form {
+                background: white;
+                padding: var(--spacing-xl);
+                border-radius: var(--radius-lg);
+                box-shadow: var(--shadow-lg);
+}
+
+.booking-form h2 {
+                text-align: center;
+                margin-bottom: var(--spacing-lg);
+                color: var(--color-primary);
+}
+
+.form-group {
+                margin-bottom: var(--spacing-md);
+}
+
+.form-group label {
+                display: block;
+                margin-bottom: var(--spacing-xs);
+                font-weight: 600;
+                color: var(--color-text);
+}
+
+.form-group input,
+.form-group select {
+                width: 100%;
+                padding: var(--spacing-sm);
+                border: 1px solid var(--color-border);
+                border-radius: var(--radius-md);
+                font-size: 1rem;
+                transition: border-color 0.2s;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+                outline: none;
+                border-color: var(--color-secondary);
+}
+
+.btn-block {
+                width: 100%;
+                margin-top: var(--spacing-md);
+                padding: var(--spacing-md);
+                font-size: 1.1rem;
+}
+
+.success-message {
+                background: #d4edda;
+                border: 1px solid #c3e6cb;
+                color: #155724;
+                padding: var(--spacing-xl);
+                border-radius: var(--radius-lg);
+                text-align: center;
+}
+
+.success-message h3 {
+                color: #155724;
+                margin-bottom: var(--spacing-sm);
+}
+
+.success-message p {
+                margin-bottom: var(--spacing-md);
+}
+
+.error-message {
+                background: #f8d7da;
+                border: 1px solid #f5c6cb;
+                color: #721c24;
+                padding: var(--spacing-md);
+                border-radius: var(--radius-md);
+                margin-bottom: var(--spacing-md);
+}
+
+.loading-text {
+                color: var(--color-text-light);
+                font-style: italic;
+}
+
+.no-slots-text {
+                color: var(--color-text-light);
+                background: #fff3cd;
+                padding: var(--spacing-sm);
+                border-radius: var(--radius-md);
+                border: 1px solid #ffeaa7;
+}
+
+button:disabled {
+                opacity: 0.6;
+                cursor: not-allowed;
+}

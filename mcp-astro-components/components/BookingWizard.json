@@ -1,0 +1,31 @@
+{
+  "name": "BookingWizard",
+  "file": "src\\components\\BookingWizard.tsx",
+  "type": "react",
+  "props": {
+    "services": {
+      "type": "Service[]",
+      "required": true,
+      "description": ""
+    },
+    "barbers": {
+      "type": "Barber[]",
+      "required": true,
+      "description": ""
+    }
+  },
+  "usage": [
+    {
+      "name": "Basic",
+      "code": "<BookingWizard services={services} barbers={barbers} />",
+      "description": "Basic usage with required props"
+    }
+  ],
+  "imports": [
+    "react"
+  ],
+  "tags": [
+    "react",
+    "component"
+  ]
+}

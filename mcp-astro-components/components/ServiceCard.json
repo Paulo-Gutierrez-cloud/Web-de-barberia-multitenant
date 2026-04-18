@@ -1,0 +1,18 @@
+{
+  "name": "ServiceCard",
+  "file": "src\\components\\ServiceCard.astro",
+  "type": "astro",
+  "props": {},
+  "usage": [
+    {
+      "name": "Basic",
+      "code": "<ServiceCard  />",
+      "description": "Basic usage with required props"
+    }
+  ],
+  "imports": [],
+  "tags": [
+    "astro",
+    "component"
+  ]
+}

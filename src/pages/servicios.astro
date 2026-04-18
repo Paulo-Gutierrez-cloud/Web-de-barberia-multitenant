@@ -1,0 +1,82 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+import ServiceCard from '../components/ServiceCard.astro';
+import Footer from '../components/Footer.astro';
+import { supabase } from '../lib/supabase';
+
+const tenant = Astro.locals.tenant;
+
+// Fetch barbershop settings
+const { data: settings } = await supabase
+  .from('barbershop_settings')
+  .select('*')
+  .eq('tenant_id', tenant.id)
+  .single();
+
+tenant.settings = settings;
+
+// Fetch all active services
+const { data: services } = await supabase
+  .from('services')
+  .select('*')
+  .eq('tenant_id', tenant.id)
+  .eq('is_active', true)
+  .order('display_order');
+---
+
+<Layout title={`Servicios - ${tenant.business_name}`} tenant={tenant}>
+  <Header tenant={tenant} />
+  
+  <main>
+    <section class="page-header">
+      <div class="container">
+        <h1>Nuestros Servicios</h1>
+        <p>Descubre todos los servicios que ofrecemos</p>
+      </div>
+    </section>
+
+    <section class="services-section py-xl">
+      <div class="container">
+        {services && services.length > 0 ? (
+          <div class="grid grid-3">
+            {services.map((service) => (
+              <ServiceCard service={service} />
+            ))}
+          </div>
+        ) : (
+          <p class="text-center">No hay servicios disponibles en este momento.</p>
+        )}
+        
+        <div class="text-center mt-xl">
+          <a href="/reservar" class="btn btn-secondary btn-lg">Reservar una cita</a>
+        </div>
+      </div>
+    </section>
+  </main>
+  
+  <Footer tenant={tenant} />
+</Layout>
+
+<style>
+  .page-header {
+    background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-secondary) 100%);
+    color: white;
+    padding: calc(var(--spacing-xl) + 80px) 0 var(--spacing-xl) 0;
+    text-align: center;
+  }
+
+  .page-header h1 {
+    color: white;
+    margin-bottom: var(--spacing-sm);
+  }
+
+  .page-header p {
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 1.2rem;
+  }
+
+  .services-section {
+    background: white;
+  }
+</style>
